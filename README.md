@@ -2,17 +2,13 @@
 
 MIT licensed. Built by Abdelrahman Mohamed.
 
-A Next.js system design trainer: a 70-lesson curriculum across 12 chapters, an editable architecture canvas, a deterministic discrete-event simulation engine that models the things that actually break systems, and a learning loop that makes you estimate before you run, defend your design in writing, and replay lessons at new numbers.
+Practise system design by fixing systems that break. You get a short problem and a few targets, you change the design, you press Run, and you see which machine gave way. When every target passes, the lesson is solved. There is nothing to write.
 
 **Live:** https://system-design-playground-pi.vercel.app
 
-| Lesson workspace | Alternatives after a check |
-|---|---|
-| ![A lesson with the mission panel, canvas and results](docs/screenshots/lesson.png) | ![Counterfactual designs compared on cost and latency](docs/screenshots/alternatives.png) |
+![A lesson after a failing run: the overloaded machine is red and the targets show what missed](docs/screenshots/lesson.png)
 
-| Blank-canvas design brief | Voice mock interview | Estimation gym |
-|---|---|---|
-| ![A brief with typed clarifying questions](docs/screenshots/brief.png) | ![The mock interview setup with phase clocks](docs/screenshots/mock.png) | ![A back-of-envelope drill](docs/screenshots/gym.png) |
+![The lesson list](docs/screenshots/lessons.png)
 
 ## Run locally
 
@@ -25,27 +21,30 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000). To select another port, run `npm run dev -- --port 3001`.
 
-No credentials are required for lessons, simulations, saved designs, the estimation gym, or browser progress. Optional settings for design-defense grading and cloud accounts are listed in `.env.example`.
+No credentials are needed. Optional settings for the mock interview and cloud accounts are listed in `.env.example`.
 
-## Included
+## How it works
 
-- **70 lessons in 12 chapters**, four tiers from Beginner to Expert: Foundations, Performance, Workloads & queues, Caching deep dive, Reliability, Replication & consistency, Partitioning, Traffic control, Multi-region, Data systems (delivery semantics, dead-letter queues, quorums, lost writes, gray failure, connection pools, object storage and egress, partitioned streams, split-brain, transactions and sagas, streams and search), an Interview toolkit of written knowledge lessons (framing, numbers, API design, storage engines, observability, security and tenancy, schema migration and versioning), and thirteen open-ended Design briefs on a blank canvas.
-- **Three lesson kinds.** `sim` lessons are built and measured on the canvas. `brief` lessons start ambiguous and empty: you type your own clarifying questions to an interviewer (matched to the hidden facts, or answered by Gemini when a key is set) to reveal the workload, then estimate, build from a blank canvas, and defend. `written` lessons teach a topic through curated readings and a written exercise.
-- **A learning loop that trains interview skills.** Hints name methods, never numbers. You commit numeric estimates (latency, throughput, database load, cost) before Check unlocks and see how calibrated you were. After passing, the app runs alternatives (scale the bottleneck, add a cache, trim replicas, the hidden reference) and shows where your design sits on cost versus latency. Then you defend the design in interview mode: a clock per stage, dictation through the browser's speech recognition, follow-up questions generated from the weakest claims in your own answer when a key is set, and a rubric grade with deductions for hints, wrong reflection attempts, and overtime. Without a key you self-assess blind: rubric first, model answer only afterwards.
-- **Mock interview** at `/mock`: one continuous 45-minute (or 30-minute) spoken session with phase clocks (clarify, estimate, design, deep dive, wrap), an interviewer that listens, probes, pushes back and interrupts, a live canvas you build while you talk, and a grade that scores content, recovery under pressure, technology and data-model choices, contradictions between your claims and your measured run, and performance (clarified first, stated numbers, signposted, held a position, managed time) with transcript stats. Without a key the session runs scripted.
-- **Remix and blank start.** Every sim lesson can be replayed with a re-rolled workload, or started from an empty canvas with the same targets; targets are derived from a hidden reference solution so the remix is always solvable and never the same numbers twice.
-- **Curated deep-dive readings** for every lesson: verified links to the Google SRE book, PostgreSQL and Redis docs, AWS architecture articles, Jepsen, The Tail at Scale, and engineering blogs, each with a one-line reason to read it.
-- **Estimation gym** at `/gym`: randomized back-of-envelope drills (QPS from DAU, storage growth, bandwidth, server counts, cache sizing, Little's law, retry amplification, availability of serial dependencies, latency numbers) with tolerance grading and streaks.
+- **`/` opens your next unsolved lesson.** `/learn` lists all of them and shows what is done and what is next.
+- **A lesson is one screen.** The problem and its targets are in a panel; the canvas fills the rest. Add a component with one click and it connects itself where the place is obvious. Select a component to change its replicas, size, hit rate and other settings.
+- **Run (or press R)** simulates the design on three seeds and shows the worst value for each target. Each machine fills up with its load and turns red when it is full or dropping requests. After the second run, each target says whether it got better or worse.
+- **Next (or press N)** is always available, solved or not.
+- **Optional help** sits under "Stuck?": hints, a solution, and starting over. After you pass, one line says why it worked, and "Read more" opens the longer explanation and outside links.
+- **58 lessons to solve and 12 short reads.** Thirteen of the lessons are design briefs that start from an empty canvas. The short reads are optional and are not counted in your progress.
+- **Linked from the bottom of the lesson list:** a sandbox with templates and your own traffic and failures, saved designs with JSON import and export, an estimation gym (`/gym`), a spoken mock interview (`/mock`), and an optional account to sync between devices.
+
+## What the engine models
+
 - **Engine 2.3.** Heavy-tailed service times; object stores with payload transfer time, storage and egress cost; partitioned streams with consumer groups, per-partition ordering and replay; leader election by heartbeat or consensus with network partitions and split-brain conflicts; at-least-once delivery with visibility timeouts, redelivery, duplicates, idempotent workers and dead-letter queues; quorum databases with tunable W and R; lost writes on leader failover; gray failures (slow servers, flapping replicas, error bursts that health checks miss); connection pools that starve on slow dependencies; tunable circuit breakers and deadlines; keyed caches with hot keys, TTLs, cold starts and request coalescing; leader-follower databases with replication lag, read-your-writes and failover; sharded databases with hash or range partitioning and hot shards; timeouts, retries with backoff and jitter, circuit breakers; bounded queues and token-bucket rate limiters that shed instead of timing out; load balancers with health-check delay and least-connections; parallel fan-out; regions with cross-region latency and geo routing; failure events that recover (server, database, cache flush, slow database, region outage).
 - **Cost 2.3.** Per-kind nonlinear provisioned pricing plus usage-based cost from measured traffic (database operations, cache and CDN hits, queue deliveries, cross-region crossings, bytes stored and bytes served), so a cache, a read replica, a bigger database and a queue are genuinely different strategies, with a per-component breakdown of both.
-- Sandbox templates (web app, cached service, background jobs, microservices fan-out, leader and read replicas, sharded writes, rate-limited API, multi-region), saved designs, JSON import and export, browser autosave, and persistent progress that records attempts, hints used, estimation accuracy and defense scores.
-- Optional Supabase email sign-in and explicit synchronization of saved designs and completed lessons.
 
 ## Architecture
 
-`app/` contains Next.js App Router pages, including `app/gym` and the `app/api/grade` route handler. `components/` contains the learning workspace (`playground.tsx`), the mission panel with estimation and readings, the clarification and defense stages, the React Flow canvas, result views with alternatives, the library, the gym, and account controls. `lib/editor-store.ts` owns editing state with Zustand.
+`app/` contains the Next.js App Router pages and `app/api/interview`, the only server route. `components/lesson.tsx` is the lesson screen, `components/architecture-canvas.tsx` the React Flow canvas and toolbar, and `components/inspector.tsx` the settings for the selected component. `lib/editor-store.ts` owns editing state with Zustand.
 
-`lib/curriculum/` holds the curriculum: one file per chapter under `chapters/`, shared authoring helpers in `shared.ts`, and the index that numbers lessons. `lib/readings/` holds the verified reading lists keyed by lesson id. `lib/templates.ts` defines component defaults, field defaults and sandbox templates. `lib/drills.ts` defines the gym. `lib/estimation.ts`, `lib/alternatives.ts` and `lib/remix.ts` implement the estimation scoring, counterfactual designs and remix derivation. `lib/grading.ts` builds and scores the design-defense grading request.
+`lib/connect.ts` decides where a new component goes and how it connects. `lib/scorecard.ts` turns results into target rows and the sentence that says what broke. `lib/path.ts` picks the next lesson. `lib/fields.ts` lists the settings each component offers.
+
+`lib/curriculum/` holds the curriculum: one file per chapter under `chapters/`, the short problem and explanation for every lesson in `summaries.ts`, shared authoring helpers in `shared.ts`, and the index that numbers lessons. `lib/readings/` holds the reading lists. `lib/templates.ts` defines component defaults and sandbox templates. `lib/drills.ts` defines the gym. `lib/interview.ts` and `lib/grading.ts` serve the mock interview.
 
 `lib/simulation/` is independent of React and uses SIM.JS for discrete event scheduling: `index.ts` (engine), `distributions.ts` (seeded RNG, lognormal service times, power-law keys), `cache.ts` (keyed LRU with TTL and coalescing), `insights.ts` (mechanistic explanations), `validate.ts` (topology and limits). `lib/simulation.worker.ts` runs the engine in a browser worker so simulation does not block the editor. `lib/types.ts` defines the contracts shared by the editor, curriculum, simulator, and persistence.
 
@@ -59,7 +58,7 @@ npm run typecheck
 npm run build
 ```
 
-948 Vitest tests across 17 files cover the engine (determinism, heavy tails, shedding, retries and amplification, breakers, leader failover and stale reads, sharding, keyed caches, health-check delay, regions, fan-out), cost, curriculum rules (every reference solution passes its objectives on three seeds, every starter fails at least one, hints contain no numbers, rubric weights sum to 100, remixed references satisfy their derived targets), estimation scoring, alternatives, remix, drills, grading request validation, and persistence failure cases. Browser interaction and responsive layout checks should run against the built app before each release.
+The tests cover the engine, cost, curriculum rules (every reference solution passes its targets on three seeds, every starter fails at least one after the first lesson, hints contain no numbers), automatic connections, scoring and diagnosis, the lesson path, drills, the mock interview, and persistence.
 
 For a production server locally:
 
@@ -68,23 +67,18 @@ npm run build
 npm run start
 ```
 
-## Design defense grading
+## Mock interview
 
-Every lesson ends with a written design defense: the learner justifies their architecture and answers a few adversarial follow-up questions against the lesson's rubric.
-
-- **Self-assessment mode (default).** With no `GEMINI_API_KEY` set, `POST /api/grade` responds `501 { mode: "self" }`, the follow-ups are the lesson's static ones, and the learner grades their own answer blind: rubric first, the model answer only afterwards, with one revision allowed. Completions are tagged self-assessed.
-- **Graded mode.** With `GEMINI_API_KEY` set, Gemini (`GRADER_MODEL`, default `gemini-3.8-flash`) first generates three follow-up questions aimed at the weakest claims in the learner's own design text, then grades the answers against the rubric: a 0-2 score and one-line note per rubric item, a weighted 0-100 total, and a short critique. In briefs, typed clarifying questions the hidden facts do not cover are answered in character by the same model through `POST /api/clarify`. The model answer used as the grader's reference is never sent to the client. `GET /api/grade` reports `{ mode, provider: "gemini", model }` in graded mode.
-
-Set `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)) and, optionally, `GRADER_MODEL` in `.env.local` (and in the Vercel environment for deployments) to turn on graded mode; leave them unset to keep self-assessment.
+The mock interview at `/mock` is scripted by default. Set `GEMINI_API_KEY` (from [Google AI Studio](https://aistudio.google.com/apikey)) and, optionally, `GRADER_MODEL` to have Gemini play the interviewer and grade the session. Nothing else in the app calls an AI service.
 
 ## Optional cloud accounts
 
-Without cloud environment variables, the account dialog shows an honest local workspace. Email sign-in and cloud sync become available when a Supabase project is configured.
+Without cloud environment variables, the account dialog says your work is saved in this browser. Email sign-in and cloud sync become available when a Supabase project is configured.
 
 1. Create a Supabase project and apply `supabase/migrations/202609070001_playground.sql` followed by `supabase/migrations/202609100001_v2_progress.sql` using the SQL editor or your Supabase migration workflow.
 2. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` and in the matching Vercel environment. Use the public anon or publishable key; never use a service-role or secret key in these variables.
 3. Enable email authentication. Configure the Site URL and allowed redirect URLs for the app, including `http://localhost:3000/learn` for local development and the deployed `/learn` URL. Configure an email provider suitable for your production traffic.
-4. Restart or rebuild the app after changing public environment variables. Open Account & storage, request a sign-in link, then use Sync saved work.
+4. Restart or rebuild the app after changing public environment variables. Open Account at the bottom of the lesson list, request a sign-in link, then use Sync saved work.
 
 The migrations enable row-level security on designs and progress. A transactional, authenticated `sync_playground` function merges newer designs, retains deletion markers, preserves the earliest lesson completion and best latency result with its associated cost, and keeps the highest attempt, estimation and defense scores. Cloud sync is manual; drafts, attempts and gym progress remain local. Browser saves remain on the device after sign-out, so shared computers require the usual care with browser data.
 
@@ -94,11 +88,11 @@ No Supabase project or credentials are included. Live email delivery, deployed d
 
 ## Vercel
 
-Import the repository as a Next.js project. The build command is `npm run build`; Vercel detects the framework output automatically. The guest experience needs no environment variables. Configure `GEMINI_API_KEY` for graded defenses and the optional Supabase variables for each environment that should offer cloud accounts, and include that deployment's sign-in redirect URL in Supabase.
+Import the repository as a Next.js project. The build command is `npm run build`; Vercel detects the framework output automatically. The guest experience needs no environment variables. Configure `GEMINI_API_KEY` for the AI interviewer and the optional Supabase variables for each environment that should offer cloud accounts, and include that deployment's sign-in redirect URL in Supabase.
 
 ## Simulation assumptions and scope
 
-The simulator teaches relationships and tradeoffs; it is not a real infrastructure benchmark. Each result includes the full list of assumptions and the engine version used for that run (the Model tab). In short:
+The simulator teaches relationships and tradeoffs; it is not a real infrastructure benchmark. In short:
 
 - Identical ordered architecture, settings, seed and engine version reproduce results byte for byte. Every request is simulated individually, with a five-second end-to-end deadline; supported runs are 1-60 seconds at 1-3,000 requests per second with up to 48 components.
 - Service time is 1,000 / capacity ms multiplied by a lognormal draw (low, medium or high variance), so tails are heavy and p99 is not p50 plus a constant. Configured latency is added after the processing lane is released. A lane is busy only while processing; dependency waits are asynchronous, and thread limits and memory pressure are not modeled.
@@ -113,4 +107,4 @@ The simulator teaches relationships and tradeoffs; it is not a real infrastructu
 - Cross-region hops add the configured latency; a CDN is treated as being in the caller's region; a region outage removes every replica in that region until it recovers. Object stores hold whole payloads, so transfer time is part of latency and bytes served count as egress.
 - Costs are teaching credits, not provider prices: a per-kind nonlinear provisioned curve plus usage priced from measured operations, storage per GB-month and egress per GB.
 
-Shard rebalancing, cross-shard transactions, secondary indexes, read repair and anti-entropy, stream retention and consumer-group rebalancing, leases and fencing tokens, thread limits, memory pressure, and real billing remain out of scope. The lessons, simulation and result explanations run entirely in the browser; only the optional design-defense grader calls an AI service.
+Shard rebalancing, cross-shard transactions, secondary indexes, read repair and anti-entropy, stream retention and consumer-group rebalancing, leases and fencing tokens, thread limits, memory pressure, and real billing remain out of scope. The lessons, simulation and result explanations run entirely in the browser; only the optional mock interview calls an AI service.
