@@ -123,7 +123,7 @@ export interface ArchitectureTemplate {
 }
 
 function node(kind: NodeKind, id: string, column: number, overrides: Partial<SystemNode> = {}, row = 0): SystemNode {
-  const base = createSystemNode(kind, id, { x: 40 + column * 280, y: 140 + row * 170 });
+  const base = createSystemNode(kind, id, { x: 40 + column * 192, y: 140 + row * 170 });
   const merged = { ...base, ...overrides };
   return { ...merged, cost: componentCost(merged) };
 }

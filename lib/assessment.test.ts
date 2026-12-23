@@ -43,7 +43,7 @@ describe("mission objective assessment", () => {
     });
     architecture.nodes = architecture.nodes.filter((node) => !balancers.includes(node.id));
     for (const node of architecture.nodes) if (node.kind === "server") { node.capacity *= 4; node.replicas = 4; }
-    expect(validateMissionArchitecture(lesson, architecture)).toMatch(/Required: load balancer/);
+    expect(validateMissionArchitecture(lesson, architecture)).toMatch(/keep a load balancer/);
   });
 
   it("uses inclusive thresholds in both directions", () => {
@@ -80,7 +80,7 @@ describe("mission architecture constraints", () => {
   it("identifies the routing task in the authored starting graph", () => {
     for (const lesson of lessons) {
       const required = lesson.requiredBalancedReplicas;
-      if (required) expect(validateMissionArchitecture(lesson, lesson.architecture), lesson.id).toMatch(new RegExp(`at least ${required} application replicas`));
+      if (required) expect(validateMissionArchitecture(lesson, lesson.architecture), lesson.id).toMatch(new RegExp(`at least ${required} server replicas`));
       else expect(validateMissionArchitecture(lesson, lesson.architecture), lesson.id).toBeNull();
     }
   });
@@ -96,7 +96,7 @@ describe("mission architecture constraints", () => {
     const server = architecture.nodes.find((node) => node.kind === "server" && node.role !== "worker")!;
     server.replicas = 1;
     server.capacity = 1000;
-    expect(validateMissionArchitecture(lesson, architecture)).toMatch(/Extra capacity on one replica/);
+    expect(validateMissionArchitecture(lesson, architecture)).toMatch(/One bigger replica/);
     server.replicas = required;
     expect(validateMissionArchitecture(lesson, architecture)).toBeNull();
     // The same replica count spread over separate balanced servers is equally acceptable.
@@ -116,10 +116,10 @@ describe("mission architecture constraints", () => {
     const removed = structuredClone(lesson.architecture);
     removed.nodes = removed.nodes.filter((node) => node.kind !== "database");
     removed.edges = removed.edges.filter((edge) => removed.nodes.some((node) => node.id === edge.target));
-    expect(validateMissionArchitecture(lesson, removed)).toMatch(/component types and roles online/);
+    expect(validateMissionArchitecture(lesson, removed)).toMatch(/^To pass, keep /);
     const disabled = structuredClone(lesson.architecture);
     disabled.nodes.find((node) => node.kind === "database")!.enabled = false;
-    expect(validateMissionArchitecture(lesson, disabled)).toMatch(/component types and roles online/);
+    expect(validateMissionArchitecture(lesson, disabled)).toMatch(/^To pass, keep /);
   });
 
   it("rejects storage bypasses even when required component counts are preserved", () => {
@@ -133,10 +133,10 @@ describe("mission architecture constraints", () => {
     const lesson = lessons.find((item) => item.id === "jobs-in-the-queue")!;
     const architecture = structuredClone(lesson.architecture);
     architecture.nodes.find((node) => node.role === "worker")!.role = "application";
-    expect(validateMissionArchitecture(lesson, architecture)).toMatch(/component types and roles online/);
+    expect(validateMissionArchitecture(lesson, architecture)).toMatch(/^To pass, keep /);
     const missingApplication = structuredClone(lesson.architecture);
     missingApplication.nodes = missingApplication.nodes.filter((node) => !(node.kind === "server" && node.role !== "worker"));
-    expect(validateMissionArchitecture(lesson, missingApplication)).toMatch(/component types and roles online/);
+    expect(validateMissionArchitecture(lesson, missingApplication)).toMatch(/^To pass, keep /);
   });
 
   it("allows replacement identifiers and added capacity without prescribing one topology", () => {

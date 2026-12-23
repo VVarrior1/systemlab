@@ -23,7 +23,7 @@ export const allKinds: NodeKind[] = ["server", "load-balancer", "database", "cac
 
 /** A node placed on the canvas grid: column 0.. left to right, row 0 centered, -1 above, 1 below. */
 export function node(kind: NodeKind, id: string, column: number, overrides: Partial<SystemNode> = {}, row = 0): SystemNode {
-  const base = createSystemNode(kind, id, { x: 40 + column * 280, y: 140 + row * 170 });
+  const base = createSystemNode(kind, id, { x: 40 + column * 192, y: 140 + row * 170 });
   const merged = { ...base, ...overrides };
   return { ...merged, cost: componentCost(merged) };
 }
@@ -146,17 +146,17 @@ export function lesson(input: LessonInput): Lesson {
   };
 }
 
-/** A design brief: clarify first, then estimate, build and defend. */
+/** A design brief: build it from an empty canvas. The clarifications are used by the mock interview. */
 export function brief(input: LessonInput & { clarifications: Clarification[] }): Lesson {
   // Blank-canvas briefs start from a traffic-only graph; the authored reference is kept as-is
-  // (it is never shown to the learner, only used for grading).
+  // (the learner sees it only through "Show a solution").
   const architecture = input.blankCanvas ? chain([node("traffic", "traffic", 0)]) : input.architecture;
   return lesson({ ...input, architecture, kind: "brief", remixable: input.remixable ?? false });
 }
 
 const placeholder: Architecture = chain([node("traffic", "traffic", 0), node("server", "server", 1), node("database", "database", 2)]);
 
-/** A knowledge lesson: readings and a written defense, no simulation. */
+/** A short read with outside links, no simulation. */
 export function written(input: Omit<LessonInput, "objectives" | "architecture" | "reference" | "workload" | "allowedKinds" | "hints"> & { hints?: string[] }): Lesson {
   return lesson({
     hints: [],

@@ -247,7 +247,7 @@ export interface Lesson {
   /** Briefs only. The workload stays hidden until at least half of the relevant questions are asked. */
   clarifications?: Clarification[];
   remixable: boolean;
-  /** Briefs: the starter is traffic-only and the reference is never shown; only objectives and runnability are graded. */
+  /** Briefs: the starter is traffic-only and the reference appears only through "Show a solution"; only objectives and runnability are graded. */
   blankCanvas?: boolean;
   /** v2.2: node kinds the interviewer asks the learner to pick a concrete technology for (default: every kind in the design). */
   techFocus?: NodeKind[];
