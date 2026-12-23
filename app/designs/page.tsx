@@ -1,2 +1,3 @@
-import { Library } from "@/components/library";
-export default function DesignsPage() { return <Library view="designs" />; }
+import { Designs } from "@/components/designs";
+export const metadata = { title: "Saved designs" };
+export default function DesignsPage() { return <Designs />; }

@@ -3,7 +3,7 @@ import { chapters, lessons } from "./index";
 import { chapterTitles } from "./shared";
 import { runSimulation, validateSimulation } from "../simulation";
 import { assessmentSeeds, objectivePasses, validateMissionArchitecture } from "../assessment";
-import { remixLesson, deriveRemixObjectives } from "../remix";
+import { summaries } from "./summaries";
 
 /** Set LESSON_FILTER=hot-keys,cold-start (ids or chapter titles, comma separated) to iterate on a subset. */
 const filter = (process.env.LESSON_FILTER ?? "").split(",").map((item) => item.trim().toLowerCase()).filter(Boolean);
@@ -62,6 +62,15 @@ describe("curriculum structure", () => {
   });
 });
 
+describe("short summaries", () => {
+  it.each(lessons.filter((item) => item.kind !== "written").map((item) => [item.id] as const))("%s has a short problem and a short explanation", (id) => {
+    const summary = summaries[id];
+    expect(summary).toBeDefined();
+    expect(words(summary.problem)).toBeLessThanOrEqual(45);
+    expect(words(summary.why)).toBeLessThanOrEqual(40);
+  });
+});
+
 const graded = selected.filter((item) => item.kind !== "written");
 describe.skipIf(graded.length === 0)("references and starters", () => {
   it.each(graded.map((item) => [item.id, item] as const))("%s: the reference passes every objective on all assessment seeds", (_, item) => {
@@ -85,16 +94,5 @@ describe.skipIf(graded.length === 0)("references and starters", () => {
   it.skipIf(blankCanvasLessons.length === 0).each(blankCanvasLessons.map((item) => [item.id, item] as const))("%s: a blank-canvas starter is traffic-only (not runnable), so grading skips the starter run", (_, item) => {
     expect(item.architecture.nodes).toHaveLength(1);
     expect(item.architecture.nodes[0].kind).toBe("traffic");
-  });
-});
-
-const remixable = selected.filter((item) => item.remixable);
-describe.skipIf(remixable.length === 0)("remix", () => {
-  it.each(remixable.map((item) => [item.id, item] as const))("%s: the scaled reference satisfies the derived objectives", (_, item) => {
-    const remix = remixLesson(item, 7);
-    const results = assessmentSeeds({ ...item, workload: remix.workload }).map((seed) => runSimulation(remix.reference, { ...remix.workload, seed }));
-    const objectives = deriveRemixObjectives(item, remix.workload, results);
-    expect(objectives.length).toBeGreaterThanOrEqual(3);
-    for (const result of results) for (const objective of objectives) expect(objectivePasses(result, objective), `${objective.label}: ${result[objective.metric]}`).toBe(true);
   });
 });

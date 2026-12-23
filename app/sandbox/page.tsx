@@ -1,4 +1,4 @@
 import { Suspense } from "react";
-import { Playground } from "@/components/playground";
+import { Sandbox } from "@/components/sandbox";
 export const metadata = { title: "Sandbox" };
-export default function SandboxPage() { return <Suspense fallback={<div className="page-loading">Opening workspace...</div>}><Playground /></Suspense>; }
+export default function SandboxPage() { return <Suspense fallback={<main className="stage" />}><Sandbox /></Suspense>; }

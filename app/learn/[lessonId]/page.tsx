@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { lessons, getLesson } from "@/lib/curriculum";
-import { Playground } from "@/components/playground";
-import { Suspense } from "react";
+import { LessonScreen } from "@/components/lesson";
+import { ReadScreen } from "@/components/read";
 export function generateStaticParams() { return lessons.map((lesson) => ({ lessonId: lesson.id })); }
 export async function generateMetadata({ params }: { params: Promise<{ lessonId: string }> }) {
   const { lessonId } = await params;
@@ -11,5 +11,5 @@ export default async function LessonPage({ params }: { params: Promise<{ lessonI
   const { lessonId } = await params;
   const lesson = getLesson(lessonId);
   if (!lesson) notFound();
-  return <Suspense fallback={<div className="page-loading">Opening workspace...</div>}><Playground key={lesson.id} lesson={lesson} /></Suspense>;
+  return lesson.kind === "written" ? <ReadScreen key={lesson.id} lesson={lesson} /> : <LessonScreen key={lesson.id} lesson={lesson} />;
 }
